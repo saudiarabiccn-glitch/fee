@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10111b">
+<meta name="description" content="حوّل رسوماتك اليدوية إلى صور واقعية ومقاطع متحركة باستخدام الذكاء الاصطناعي.">
+<title>الرسم إلى الواقع | AI</title>
+<style>
+:root{--bg:#0d0e17;--panel:#171925;--panel2:#202334;--line:#303449;--text:#f5f6ff;--muted:#a6abc0;--purple:#8b72ff;--cyan:#53d6d0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#29204c 0,transparent 38%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.7}
+header{height:76px;border-bottom:1px solid #ffffff14;display:flex;align-items:center;justify-content:space-between;padding:0 max(5%,calc((100% - 1180px)/2));position:sticky;top:0;background:#0d0e17eF;backdrop-filter:blur(16px);z-index:3}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:18px}.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--purple),#4a9de8);display:grid;place-items:center;font-size:21px}
+header a{color:var(--muted);text-decoration:none;font-size:13px}
+main{max-width:1180px;margin:auto;padding:42px 22px 80px}.hero{text-align:center;margin:8px auto 34px;max-width:760px}
+.tag{display:inline-block;border:1px solid #8b72ff66;background:#8b72ff18;color:#c6baff;padding:5px 13px;border-radius:30px;font-size:12px}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.25;margin:17px 0 10px;letter-spacing:-1px}h1 span{background:linear-gradient(90deg,#a994ff,#63d8d2);background-clip:text;color:transparent}
+.hero p{color:var(--muted);margin:0;font-size:15px}
+.workspace{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:start}
+.panel{background:linear-gradient(160deg,#1a1d2b,#141622);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 18px 50px #0003}
+.panel h2{font-size:17px;margin:0 0 4px}.sub{color:var(--muted);font-size:12px;margin:0 0 17px}
+.upload{min-height:275px;border:1.5px dashed #626783;border-radius:16px;background:#10121d;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;cursor:pointer;transition:.2s;overflow:hidden}
+.upload:hover,.upload.drag{border-color:var(--purple);background:#201c37}
+.upload .upicon{width:58px;height:58px;border-radius:18px;background:#8b72ff22;color:#b9aaff;display:grid;place-items:center;font-size:27px;margin-bottom:12px}
+.upload strong{font-size:15px}.upload small{color:var(--muted);margin-top:5px}
+#preview{max-width:100%;max-height:310px;object-fit:contain;border-radius:12px;display:none}
+.file-actions{display:flex;gap:9px;margin-top:12px}.smallbtn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:8px 12px;font:inherit;font-size:12px;cursor:pointer}
+.field{margin-top:18px}.field label{display:block;font-size:13px;font-weight:bold;margin-bottom:8px}
+textarea,select{width:100%;border:1px solid var(--line);border-radius:12px;background:#10121d;color:var(--text);padding:12px;font:inherit;font-size:13px;outline:none}
+textarea{min-height:86px;resize:vertical}select:focus,textarea:focus{border-color:var(--purple)}
+.styles{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.style{border:1px solid var(--line);border-radius:12px;padding:11px;background:#10121d;cursor:pointer;font-size:13px;text-align:center;color:var(--muted)}
+.style.active{border-color:var(--purple);background:#8b72ff1c;color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.primary{width:100%;border:0;border-radius:13px;padding:14px;background:linear-gradient(100deg,#8065f5,#4b9cdb);color:white;font:inherit;font-weight:bold;cursor:pointer;margin-top:20px;box-shadow:0 9px 24px #6c5ce744}
+.primary:hover{filter:brightness(1.1)}.primary:disabled{opacity:.45;cursor:not-allowed}
+.result{min-height:350px;border:1px dashed #454a62;border-radius:16px;background:radial-gradient(circle at 50% 40%,#292443,#11131e 70%);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;overflow:hidden}
+.result img,.result video{max-width:100%;max-height:420px;border-radius:12px}
+.empty .spark{font-size:40px;display:block;margin-bottom:9px}.empty strong{display:block}.empty p{color:var(--muted);font-size:12px;max-width:270px;margin:5px auto}
+.notice{margin-top:14px;border:1px solid #d5a64b44;background:#d5a64b12;color:#e8ca8e;border-radius:12px;padding:11px 13px;font-size:12px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:26px}
+.step{background:#151724;border:1px solid var(--line);border-radius:15px;padding:15px}.step b{display:block;font-size:13px}.step span{color:var(--muted);font-size:11px}
+footer{text-align:center;color:#777d94;font-size:11px;padding:25px;border-top:1px solid #ffffff12}
+@media(max-width:800px){#examples>div{grid-template-columns:1fr!important}.workspace{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.panel{padding:17px}main{padding:30px 14px 55px}header{padding:0 16px}}
+
+/* Professional visual refresh */
+:root{--bg:#090b14;--panel:#111522;--panel2:#171d2d;--line:#293149;--text:#f7f8ff;--muted:#aab2c8;--purple:#9475ff;--cyan:#62dcd3}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+body{font-family:"Tajawal","Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(ellipse at 12% 12%,#28204d66,transparent 32%),radial-gradient(ellipse at 88% 45%,#123e4a44,transparent 28%),var(--bg);line-height:1.8;letter-spacing:0}
+header{height:78px;padding:0 max(5%,calc((100% - 1180px)/2));background:#090b14dc;border-bottom:1px solid #ffffff12;box-shadow:0 8px 30px #0002}
+.brand{color:#fff;text-decoration:none;display:flex;align-items:center;gap:12px;font-size:17px;font-weight:900}
+.brand em{font-style:normal;color:#a995ff;margin-right:4px}
+.logo{box-shadow:0 7px 24px #8065f566;width:42px;height:42px}
+header nav{display:flex;align-items:center;gap:27px}
+header nav a{color:#bdc3d5;text-decoration:none;font-size:13px;transition:.2s}
+header nav a:hover{color:#fff}
+header nav .nav-cta{padding:9px 17px;border-radius:11px;background:linear-gradient(110deg,#8065f5,#4b9cdb);color:#fff;font-weight:800}
+main{max-width:1180px;padding:54px 22px 88px}
+.hero{display:grid;grid-template-columns:1.02fr .98fr;align-items:center;gap:48px;text-align:right;max-width:none;margin:0 auto 44px;min-height:390px}
+.hero-copy{max-width:600px}
+.tag{border:1px solid #9278ff55;background:#8b72ff16;color:#d3caff;padding:7px 14px;border-radius:30px;font-size:12px;font-weight:700}
+.tag i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#64ded4;margin-left:7px;box-shadow:0 0 12px #64ded4}
+.hero h1{font-size:clamp(34px,5vw,57px);line-height:1.25;margin:20px 0 15px;font-weight:900;letter-spacing:-1.5px}
+.hero h1 span{background:linear-gradient(90deg,#b6a3ff 0%,#69ded7 100%);background-clip:text;color:transparent}
+.hero p{font-size:15px;line-height:2;color:#b2bad0;max-width:560px}
+.hero-actions{display:flex;align-items:center;gap:20px;margin-top:23px;flex-wrap:wrap}
+.hero-button{display:inline-flex;align-items:center;gap:18px;padding:13px 20px;border-radius:13px;background:linear-gradient(110deg,#8065f5,#4b9cdb);box-shadow:0 12px 35px #6e5bdb44;color:white;text-decoration:none;font-weight:800;font-size:14px}
+.hero-button b{font-size:19px}
+.hero-link{color:#d2caff;text-decoration:none;font-size:13px}
+.hero-proof{display:flex;gap:16px;flex-wrap:wrap;margin-top:24px;color:#8f9ab4;font-size:11px}
+.hero-art{position:relative;padding:13px;border:1px solid #ffffff1b;border-radius:24px;background:linear-gradient(145deg,#ffffff13,#ffffff04);box-shadow:0 25px 70px #0006;transform:rotate(-1deg)}
+.hero-art img{display:block;width:100%;border-radius:16px;position:relative;z-index:1}
+.art-glow{position:absolute;inset:15% 12%;background:#8065f5;filter:blur(75px);opacity:.2}
+.art-caption{position:absolute;z-index:2;bottom:25px;right:27px;padding:7px 13px;border-radius:10px;background:#101426dd;border:1px solid #ffffff22;color:#fff;font-size:12px}
+.art-caption b{color:#a995ff}
+.workspace{grid-template-columns:1.03fr .97fr;gap:22px}
+.panel{background:linear-gradient(155deg,#171d2d,#101522);border:1px solid #ffffff17;border-radius:22px;padding:25px;box-shadow:0 20px 55px #0003}
+.panel h2{font-size:18px;font-weight:900;letter-spacing:0}
+.sub{font-size:12px;color:#9fa9c0;margin-bottom:19px}
+.upload{min-height:260px;border:1px dashed #66718f;border-radius:17px;background:linear-gradient(145deg,#0d1220,#151a2b);transition:.25s}
+.upload:hover,.upload.drag{border-color:#a18aff;box-shadow:inset 0 0 35px #8b72ff12}
+.upload .upicon{background:linear-gradient(135deg,#8065f544,#53d6d022);border:1px solid #a38cff44}
+.field label{font-size:13px;color:#e7e9f5}
+textarea,select{background:#0d1220;border:1px solid #303a54;border-radius:12px;color:#f4f5ff}
+textarea:focus,select:focus{border-color:#9278ff;box-shadow:0 0 0 3px #9278ff20}
+.style{background:#0d1220;border:1px solid #303a54;border-radius:12px;color:#b9c0d3;transition:.2s}
+.style:hover{border-color:#7564bd;color:#fff}
+.style.active{border-color:#9b82ff;background:linear-gradient(135deg,#8b72ff2b,#53d6d414);color:#fff;box-shadow:inset 0 0 0 1px #9b82ff22}
+.smallbtn{border-color:#303a54;background:#171e2e;color:#cbd1e1}
+.primary{border-radius:13px;padding:15px;font-size:15px;font-weight:900;background:linear-gradient(105deg,#8065f5,#4b9cdb);box-shadow:0 12px 30px #6c5ce744;transition:transform .2s,filter .2s}
+.primary:hover{transform:translateY(-2px)}
+.result{min-height:370px;border:1px dashed #46516c;border-radius:17px;background:radial-gradient(circle at 50% 40%,#272447,#0c1220 72%)}
+.notice{border-radius:12px;background:#d5a64b12;border-color:#d5a64b38;color:#e8d19e}
+#examples{margin-top:25px!important}
+#examples>div{gap:24px!important}
+#examples img{box-shadow:0 15px 40px #0004}
+.steps{gap:15px;margin-top:25px}
+.step{background:linear-gradient(145deg,#171d2d,#101522);border:1px solid #ffffff14;border-radius:16px;padding:19px}
+.step b{font-size:14px;color:#f5f6ff;margin-bottom:3px}
+.step span{font-size:12px;color:#a5aec4}
+footer{border-top:1px solid #ffffff12;color:#8993aa;background:#080a12}
+@media(max-width:800px){
+ header{height:68px;padding:0 16px}
+ header nav{gap:12px}
+ header nav a{font-size:11px}
+ header nav .nav-cta{padding:7px 11px}
+ main{padding:32px 14px 60px}
+ .hero{grid-template-columns:1fr;gap:24px;min-height:0;margin-bottom:28px}
+ .hero-copy{max-width:none}
+ .hero h1{font-size:37px}
+ .hero-art{max-width:580px;margin:auto;transform:none}
+ .hero-proof{gap:9px 13px}
+ .workspace{grid-template-columns:1fr}
+ .panel{padding:18px}
+ .steps{grid-template-columns:1fr}
+}
+@media(max-width:420px){
+ header nav a:not(.nav-cta){display:none}
+ .hero h1{font-size:33px}
+ .hero p{font-size:14px}
+ .hero-actions{gap:13px}
+ .upload{min-height:220px}
+}
+
+
+/* V5 — creative premium experience */
+:root{--bg:#080b13;--panel:#111827;--line:#263247;--purple:#9a7cff;--cyan:#62e3d7;--soft:#aeb9ce}
+body{background:radial-gradient(ellipse at 8% 8%,#4c328833,transparent 30%),radial-gradient(ellipse at 90% 26%,#0d7c7a22,transparent 27%),#080b13;color:#f7f8ff}
+header{height:82px;padding-inline:max(5%,calc((100% - 1200px)/2));background:#080b13e8;border-bottom:1px solid #ffffff12}
+.brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font-weight:900;font-size:17px;line-height:1.25}
+.brand em{font-style:normal;color:#a995ff}
+.brand small{display:block;color:#8793a9;font-size:9px;font-weight:500;letter-spacing:.4px;margin-top:4px}
+.logo{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(140deg,#9b7cff,#4baed0);box-shadow:0 8px 25px #8869ff55;color:#fff;font-size:23px}
+header nav{display:flex;align-items:center;gap:26px}
+header nav a{color:#aeb9ce;text-decoration:none;font-size:12px;transition:.2s}
+header nav a:hover{color:#fff}
+header nav .nav-cta{background:linear-gradient(110deg,#8c6aff,#4b9edb);color:white;padding:10px 16px;border-radius:12px;font-weight:800;box-shadow:0 8px 25px #8065f533}
+header nav .nav-cta b{margin-right:8px}
+main{max-width:1200px;padding:35px 22px 80px}
+.hero{display:grid;grid-template-columns:1.04fr .96fr;align-items:center;gap:55px;text-align:right;max-width:none;min-height:485px;margin:0 auto 28px;padding:25px 0 36px}
+.hero-copy{max-width:610px}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border:1px solid #a58cff45;border-radius:30px;background:#8d70ff13;color:#d6cbff;font-size:11px;font-weight:700}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#68e1d6;box-shadow:0 0 13px #68e1d6}
+.hero h1{font-size:clamp(37px,5.3vw,64px);line-height:1.22;letter-spacing:-1.9px;font-weight:950;margin:22px 0 17px}
+.hero h1 span{background:linear-gradient(90deg,#c1adff 0%,#70e1dc 88%);background-clip:text;color:transparent}
+.hero p{max-width:565px;color:#aeb9ce;font-size:14px;line-height:2.15}
+.hero-actions{display:flex;align-items:center;gap:22px;margin-top:27px;flex-wrap:wrap}
+.hero-button{display:inline-flex;align-items:center;gap:19px;padding:14px 21px;border-radius:13px;background:linear-gradient(110deg,#8d6bff,#42a7d7);color:#fff;text-decoration:none;font-size:13px;font-weight:900;box-shadow:0 12px 32px #8065f544;transition:.2s}
+.hero-button:hover{transform:translateY(-3px);filter:brightness(1.08)}
+.hero-button b{font-size:18px}
+.hero-link{color:#d6d0f7;text-decoration:none;font-size:12px}
+.hero-link span{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:50%;border:1px solid #a994ff66;margin-left:7px}
+.hero-benefits{display:flex;flex-wrap:wrap;gap:13px 19px;margin-top:27px;color:#8996ad;font-size:10px}
+.hero-benefits i{font-style:normal;color:#70e1d6;margin-left:5px}
+.hero-visual{position:relative;max-width:560px;width:100%;margin:auto;padding:27px 20px}
+.visual-image-wrap{position:relative;z-index:1;padding:10px;border-radius:25px;background:linear-gradient(145deg,#ffffff20,#ffffff05);border:1px solid #ffffff20;box-shadow:0 28px 85px #0008;transform:rotate(-2deg)}
+.visual-image-wrap:before{content:"";position:absolute;inset:12%;z-index:-1;background:#7d64ff;filter:blur(75px);opacity:.32}
+.visual-image-wrap img{display:block;width:100%;border-radius:17px}
+.visual-chip{position:absolute;z-index:2;background:#0c1422eF;border:1px solid #ffffff25;border-radius:11px;padding:8px 12px;color:#f7f8ff;font-size:10px;box-shadow:0 10px 28px #0006}
+.chip-top{top:25px;right:25px}.chip-top span{color:#b49fff;margin-left:5px}
+.chip-bottom{bottom:24px;left:23px;color:#b9c7d8}
+.chip-pulse{display:inline-block;width:6px;height:6px;border-radius:50%;background:#63dfd5;margin-left:6px;box-shadow:0 0 10px #63dfd5}
+.visual-orbit{position:absolute;border:1px solid #a68eff26;border-radius:50%;transform:rotate(-20deg)}
+.orbit-one{inset:0 3%;}.orbit-two{inset:8% -2%;transform:rotate(28deg)}
+.visual-spark{position:absolute;color:#a994ff;text-shadow:0 0 20px #a994ff;font-size:28px}
+.spark-a{top:5px;left:8%}.spark-b{bottom:2px;right:3%;color:#65dfd6}
+.trust-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 35px;padding:15px 19px;border:1px solid #ffffff13;border-radius:18px;background:linear-gradient(100deg,#ffffff08,#ffffff03);backdrop-filter:blur(12px)}
+.trust-strip>div{display:flex;align-items:center;justify-content:center;gap:11px}
+.trust-icon{width:37px;height:37px;border-radius:12px;display:grid;place-items:center;background:#9276ff1c;color:#b9a6ff;font-size:17px}
+.trust-strip b,.trust-strip small{display:block}.trust-strip b{font-size:11px}.trust-strip small{font-size:9px;color:#8e9bb2}
+.workspace{grid-template-columns:1.03fr .97fr;gap:20px;align-items:stretch}
+.panel{background:linear-gradient(155deg,#151e2e,#0e1522);border:1px solid #ffffff16;border-radius:22px;padding:24px;box-shadow:0 22px 60px #0004}
+.panel h2{font-size:19px;font-weight:900;margin:3px 0 5px}
+.panel-kicker{display:flex;align-items:center;gap:9px;color:#a992ff;font-size:10px;font-weight:900;letter-spacing:1px}
+.panel-kicker span{color:#8794ab;font-weight:600;letter-spacing:0}
+.sub{font-size:11px;color:#9eabc0;margin:0 0 17px}
+.upload{min-height:250px;border:1px dashed #52617d;background:linear-gradient(145deg,#0a1220,#121b2b);border-radius:17px}
+.upload:hover,.upload.drag{border-color:#a58bff;background:#211d3b}
+.upload .upicon{width:56px;height:56px;border-radius:17px;background:linear-gradient(140deg,#9676ff30,#5bdcd426);border:1px solid #aa95ff3c;color:#c6b7ff}
+.upload strong{font-size:14px}.upload small{font-size:10px;color:#8492aa}
+.file-actions{margin-top:10px}
+.smallbtn{background:#182337;border:1px solid #34435b;color:#cbd5e5;border-radius:10px}
+.field{margin-top:17px}.field label{font-size:12px;color:#e5eaf4}
+textarea,select{background:#0b1422;border:1px solid #2b3a52;border-radius:12px;color:#f4f6ff;font-size:12px}
+textarea::placeholder{color:#718098}
+.style{background:#0b1422;border:1px solid #2c3a52;color:#aeb9cc;border-radius:12px;padding:12px}
+.style.active{border-color:#a18aff;background:linear-gradient(130deg,#9676ff32,#5bdcd414);color:white;box-shadow:inset 0 0 0 1px #a18aff25}
+.primary{background:linear-gradient(105deg,#8b68ff,#42a9d7);border-radius:13px;padding:15px;box-shadow:0 12px 30px #6c5ce744;font-size:14px}
+.result{min-height:425px;border:1px dashed #465a73;background:radial-gradient(ellipse at 50% 40%,#29244c,#0b1422 72%);border-radius:17px}
+.result .empty{padding:20px}.empty .spark{color:#b6a2ff;text-shadow:0 0 20px #9276ff}
+.result img,.result video{width:100%;max-height:460px;object-fit:contain}
+.result-links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.result-links a{padding:8px 13px;border:1px solid #5b5c8a;border-radius:10px;color:#dcd6ff;text-decoration:none;font-size:11px}
+.notice{font-size:11px;line-height:1.8}
+.section-heading{text-align:center;margin:65px auto 23px}
+.section-kicker{font-size:10px;color:#9f88ff;font-weight:900;letter-spacing:1.5px}
+.section-heading h2{font-size:clamp(24px,3vw,34px);margin:7px 0;font-weight:900}
+.section-heading h2 span{background:linear-gradient(90deg,#b6a3ff,#68dfd6);background-clip:text;color:transparent}
+.section-heading p{font-size:12px;color:#91a0b7;margin:0}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.feature-card{position:relative;overflow:hidden;padding:23px;border:1px solid #ffffff15;border-radius:18px;background:linear-gradient(145deg,#151e2d,#0d1421);min-height:190px}
+.feature-card:after{content:"";position:absolute;width:130px;height:130px;left:-50px;bottom:-70px;border-radius:50%;background:#9276ff;filter:blur(65px);opacity:.16}
+.feature-icon{width:43px;height:43px;border-radius:13px;display:grid;place-items:center;font-size:20px;margin-bottom:15px}
+.purple-icon{background:#9475ff22;color:#b6a3ff}.cyan-icon{background:#62e3d722;color:#62e3d7}.pink-icon{background:#e78bd222;color:#f2a3d9}
+.feature-card h3{font-size:14px;margin:0 0 7px}.feature-card p{font-size:11px;line-height:1.9;color:#98a6bc;margin:0;max-width:280px}
+.feature-number{position:absolute;left:18px;top:15px;color:#ffffff19;font-size:24px;font-weight:900}
+.examples-heading{margin-top:70px}
+#examples{padding:24px;margin-top:0!important}
+#examples>div{gap:22px!important}
+#examples img{box-shadow:0 18px 45px #0006}
+.steps{gap:13px;margin-top:25px}
+.step{position:relative;background:linear-gradient(145deg,#151e2d,#0e1522);border:1px solid #ffffff15;border-radius:16px;padding:20px}
+.step b{font-size:13px}.step span{font-size:10px}
+.closing-cta{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:25px;margin-top:75px;padding:30px 34px;border:1px solid #a28bff36;border-radius:22px;background:linear-gradient(110deg,#29204b,#12283a 85%);box-shadow:0 20px 60px #0004}
+.closing-cta h2{font-size:clamp(20px,3vw,29px);margin:5px 0;font-weight:900}
+.closing-cta p{font-size:11px;color:#aebbd0;margin:0}
+.cta-glow{position:absolute;width:190px;height:190px;left:20%;top:-120px;border-radius:50%;background:#8c6bff;filter:blur(75px);opacity:.22;pointer-events:none}
+.closing-cta .hero-button{position:relative;z-index:1;white-space:nowrap}
+footer{padding:27px 15px;color:#7f8ca4;font-size:10px}
+footer span{color:#a48dff;margin:0 5px}
+@media(max-width:850px){
+ header{height:72px;padding:0 17px}
+ header nav{gap:14px}
+ header nav a{font-size:10px}
+ main{padding:25px 15px 55px}
+ .hero{grid-template-columns:1fr;gap:20px;min-height:0;padding:24px 0 30px}
+ .hero-copy{max-width:none}
+ .hero h1{font-size:clamp(36px,8vw,50px)}
+ .hero-visual{max-width:530px}
+ .workspace{grid-template-columns:1fr}
+ .result{min-height:320px}
+ .feature-grid{grid-template-columns:1fr}
+ .feature-card{min-height:0}
+ .closing-cta{align-items:flex-start;flex-direction:column;padding:25px}
+}
+@media(max-width:520px){
+ header{padding:0 12px}
+ .brand{font-size:14px;gap:8px}
+ .brand small{font-size:8px}
+ .logo{width:38px;height:38px}
+ header nav{gap:10px}
+ header nav a:not(.nav-cta){display:none}
+ header nav .nav-cta{padding:9px 12px}
+ main{padding-inline:12px}
+ .hero{padding-top:20px}
+ .hero h1{font-size:37px}
+ .hero p{font-size:12px}
+ .hero-benefits{gap:8px 12px;font-size:9px}
+ .hero-visual{padding:18px 8px}
+ .trust-strip{padding:12px 6px;gap:3px}
+ .trust-strip>div{gap:6px}
+ .trust-icon{width:30px;height:30px;font-size:14px}
+ .trust-strip b{font-size:9px}.trust-strip small{font-size:8px}
+ .panel{padding:17px}
+ .styles{gap:7px}
+ .style{font-size:11px;padding:10px 5px}
+ .two{gap:8px}
+ .section-heading{margin-top:48px}
+ #examples{padding:15px}
+ .closing-cta{margin-top:50px}
+}
+
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="#" aria-label="الرسم إلى الواقع AI">
+    <span class="logo">✦</span>
+    <span>الرسم إلى الواقع <em>AI</em><small>حوّل الخيال إلى مشهد</small></span>
+  </a>
+  <nav aria-label="القائمة الرئيسية">
+    <a href="#examples">معرض الإبداع</a>
+    <a href="#how">كيف يعمل؟</a>
+    <a href="#features">المميزات</a>
+    <a class="nav-cta" href="#upload-area">ابدأ مجاناً <b>↗</b></a>
+  </nav>
+</header>
+<main>
+<section class="hero">
+  <div class="hero-copy">
+    <div class="hero-eyebrow"><span class="live-dot"></span> استوديو إبداعي مدعوم بالذكاء الاصطناعي</div>
+    <h1>ارسمها بخيالك،<br><span>وشاهدها تنبض بالحياة.</span></h1>
+    <p>حوّل رسوماتك اليدوية إلى صور واقعية مذهلة، ثم امنحها الحركة في فيديو قصير. لا تحتاج إلى خبرة في التصميم؛ فقط ارفع رسمتك ودع الذكاء الاصطناعي يتولى الباقي.</p>
+    <div class="hero-actions">
+      <a class="hero-button" href="#upload-area">ابدأ بتحويل رسمتك <b>←</b></a>
+      <a class="hero-link" href="#examples"><span>▷</span> شاهد مثالاً توضيحياً</a>
+    </div>
+    <div class="hero-benefits">
+      <span><i>✓</i> صورة واقعية من رسمتك</span>
+      <span><i>✓</i> حركة تناسب فكرتك</span>
+      <span><i>✓</i> خطوات سهلة وسريعة</span>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div>
+    <div class="visual-image-wrap">
+      <img src="/assets/demo-before-after.png" alt="مثال توضيحي لتحويل رسم إلى صورة واقعية">
+      <div class="visual-chip chip-top"><span>✦</span> من الرسم إلى الواقع</div>
+      <div class="visual-chip chip-bottom"><span class="chip-pulse"></span> جاهز لإطلاق خيالك</div>
+    </div>
+    <div class="visual-spark spark-a">✧</div><div class="visual-spark spark-b">✦</div>
+  </div>
+</section>
+<div class="trust-strip">
+  <div><span class="trust-icon">✎</span><span><b>ارفع رسمتك</b><small>من هاتفك أو حاسوبك</small></span></div>
+  <div><span class="trust-icon">✧</span><span><b>اختر أسلوبك</b><small>واقعي أو سينمائي أو ثلاثي الأبعاد</small></span></div>
+  <div><span class="trust-icon">▶</span><span><b>اصنع الحركة</b><small>حوّل الصورة إلى فيديو</small></span></div>
+</div>
+<div class="workspace">
+<section class="panel creator-panel" id="upload-area">
+<div class="panel-kicker">01 <span>مساحة الإنشاء</span></div><h2>ابدأ من رسمتك</h2><p class="sub">اختر صورة من جهازك بصيغة PNG أو JPG أو WEBP</p>
+<label class="upload" id="dropzone" for="file"><div class="upicon">⇧</div><strong id="uploadText">اضغط لاختيار الرسمة أو اسحبها هنا</strong><small>يفضل أن تكون الرسمة واضحة وبإضاءة جيدة</small><img id="preview" alt="معاينة الرسم"></label>
+<input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+<div class="file-actions"><button class="smallbtn" id="change" type="button">اختيار صورة أخرى</button><button class="smallbtn" id="remove" type="button">حذف الصورة</button></div>
+<div class="field"><label>2. اختر النمط الواقعي</label><div class="styles" id="styles">
+<button class="style active" data-style="واقعي جداً بتفاصيل طبيعية">🌄 واقعي جداً</button>
+<button class="style" data-style="سينمائي بإضاءة احترافية">🎬 سينمائي</button>
+<button class="style" data-style="ثلاثي الأبعاد بجودة عالية">🧊 ثلاثي الأبعاد</button>
+<button class="style" data-style="واقعي فني خيالي">🎨 فني خيالي</button>
+</div></div>
+<div class="field"><label for="motion">3. صف الحركة المطلوبة</label><textarea id="motion" placeholder="مثال: اجعل الشخصية تمشي بهدوء، وتحرك الكاميرا ببطء مع الحفاظ على شكل الشخصية..."></textarea></div>
+<div class="two">
+<div class="field"><label for="duration">مدة الفيديو</label><select id="duration"><option value="5">5 ثوانٍ</option><option value="8">8 ثوانٍ</option><option value="10">10 ثوانٍ</option></select></div>
+<div class="field"><label for="ratio">أبعاد الفيديو</label><select id="ratio"><option value="16:9">أفقي 16:9</option><option value="9:16">عمودي 9:16</option><option value="1:1">مربع 1:1</option></select></div>
+</div>
+<button class="primary" id="generate" disabled>✦ ابدأ تحويل الرسمة</button>
+</section>
+<section class="panel result-panel">
+<div class="panel-kicker">02 <span>معاينة النتيجة</span></div><h2>هنا تبدأ الدهشة</h2><p class="sub">ستظهر الصورة الواقعية والفيديو هنا بعد اكتمال التوليد</p>
+<div class="result" id="result"><div class="empty"><span class="spark">✧</span><strong>مساحة الإبداع</strong><p>ارفع رسمة للبدء. ستظهر هنا الصورة الواقعية والفيديو بعد اكتمال التوليد.</p></div></div>
+<div class="notice" id="status">ستتم معالجة الرسم عبر محرك الذكاء الاصطناعي. قد تستغرق عملية إنشاء الصورة والفيديو بعض الوقت.</div>
+</section>
+</div>
+<section class="section-heading" id="features">
+  <span class="section-kicker">إبداع بلا حدود</span>
+  <h2>أدوات بسيطة، <span>نتائج مدهشة</span></h2>
+  <p>كل ما تحتاجه لتحويل الفكرة المرسومة إلى تجربة بصرية متكاملة.</p>
+</section>
+<section class="feature-grid">
+  <article class="feature-card"><div class="feature-icon purple-icon">✧</div><h3>تحويل ذكي للرسم</h3><p>حافظ على الفكرة الأساسية لرسومتك وحوّلها إلى مظهر واقعي بتفاصيل أوضح.</p><span class="feature-number">01</span></article>
+  <article class="feature-card"><div class="feature-icon cyan-icon">◈</div><h3>أنماط إبداعية متعددة</h3><p>اختر اللمسة الواقعية أو السينمائية أو ثلاثية الأبعاد أو الفنية الخيالية.</p><span class="feature-number">02</span></article>
+  <article class="feature-card"><div class="feature-icon pink-icon">▶</div><h3>حرّك الصورة</h3><p>صف الحركة التي تتخيلها، وشاهد صورتك تتحول إلى مقطع فيديو.</p><span class="feature-number">03</span></article>
+</section>
+<section class="section-heading examples-heading"><span class="section-kicker">من الفكرة إلى النتيجة</span><h2>شاهد التحوّل <span>بنفسك</span></h2><p>نموذج بصري توضيحي يشرح فكرة الخدمة.</p></section>
+<section id="examples" class="panel" style="margin-top:22px">
+<h2>شاهد النتائج قبل أن تبدأ</h2>
+<p class="sub">مثال توضيحي يبيّن كيف يمكن تحويل رسم يدوي إلى صورة واقعية. النتيجة تختلف بحسب الرسم ووصف المستخدم.</p>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center">
+  <div style="min-width:0">
+    <img src="/assets/demo-before-after.png" alt="مثال توضيحي للمقارنة بين الرسم الأصلي والنتيجة الواقعية" style="width:100%;height:auto;border-radius:14px;border:1px solid #393d55;display:block">
+    <div style="display:flex;justify-content:space-between;gap:8px;margin-top:9px;flex-wrap:wrap">
+      <span style="font-size:12px;color:#c6baff">الرسم الأصلي</span>
+      <span style="font-size:12px;color:#7de0d5">النتيجة الواقعية</span>
+    </div>
+  </div>
+  <div>
+    <div style="font-size:14px;font-weight:bold;margin-bottom:7px">حوّل فكرتك إلى مشهد واقعي</div>
+    <p style="font-size:12px;color:var(--muted);margin-top:0">ارفع رسمة لشخصية أو حيوان أو منزل أو أي فكرة مرسومة، واكتب وصفاً بسيطاً للنتيجة التي تتخيلها.</p>
+    <a href="#upload-area" style="display:inline-block;margin-top:7px;padding:9px 15px;border:1px solid #8b72ff;border-radius:10px;color:#d6ceff;text-decoration:none;font-size:12px">جرّب تحويل رسمتك</a>
+    <div class="notice" style="margin-top:14px">هذا نموذج بصري توضيحي مولّد بالذكاء الاصطناعي، وليس صورة لعميل أو نتيجة عملية مدفوعة.</div>
+  </div>
+</div>
+</section>
+<section id="how" class="steps">
+<div class="step"><b>① ارفع رسمة</b><span>من الهاتف أو الكمبيوتر بسهولة.</span></div>
+<div class="step"><b>② اختر المظهر والحركة</b><span>حدد النمط ووصف الحركة التي تريدها.</span></div>
+<div class="step"><b>③ أنشئ النتيجة</b><span>شاهد النتيجة ثم نزّل الصورة والفيديو.</span></div>
+</section>
+<section class="closing-cta">
+  <div><span class="section-kicker">دورك الآن</span><h2>كل رسمة تحمل فكرة تستحق أن تُرى.</h2><p>ابدأ برسمتك التالية، واكتشف كيف يمكن أن تبدو في الواقع.</p></div>
+  <a href="#upload-area" class="hero-button">حوّل رسمتك الآن <b>←</b></a>
+  <div class="cta-glow"></div>
+</section>
+</main>
+<footer>الرسم إلى الواقع AI <span>·</span> مساحة إبداعية لتحويل الرسومات إلى صور وفيديوهات بالذكاء الاصطناعي</footer>الرسم إلى الواقع AI · جميع الحقوق محفوظة</footer>
+<script>
+const file=document.getElementById('file'), preview=document.getElementById('preview'), zone=document.getElementById('dropzone');
+const generate=document.getElementById('generate'), status=document.getElementById('status');
+let selectedFile=null, style='واقعي جداً بتفاصيل طبيعية';
+function loadFile(f){
+ if(!f)return;
+ if(!/^image\/(png|jpeg|webp)$/.test(f.type)){status.textContent='يرجى اختيار صورة PNG أو JPG أو WEBP.';return}
+ if(f.size>4*1024*1024){status.textContent='حجم الصورة أكبر من 4 ميجابايت. اختر صورة أصغر.';return}
+ selectedFile=f; preview.src=URL.createObjectURL(f);preview.style.display='block';
+ zone.querySelector('.upicon').style.display='none';zone.querySelector('small').style.display='none';
+ document.getElementById('uploadText').textContent=f.name;generate.disabled=false;
+ status.textContent='تم تحميل رسمتك بنجاح. أصبحت جاهزة للتحويل.';
+}
+file.addEventListener('change',e=>loadFile(e.target.files[0]));
+document.getElementById('change').onclick=()=>file.click();
+document.getElementById('remove').onclick=()=>{selectedFile=null;file.value='';preview.removeAttribute('src');preview.style.display='none';zone.querySelector('.upicon').style.display='grid';zone.querySelector('small').style.display='block';document.getElementById('uploadText').textContent='اضغط لاختيار الرسمة أو اسحبها هنا';generate.disabled=true};
+zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('drag')});
+zone.addEventListener('dragleave',()=>zone.classList.remove('drag'));
+zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('drag');loadFile(e.dataTransfer.files[0])});
+document.querySelectorAll('.style').forEach(b=>b.onclick=()=>{document.querySelectorAll('.style').forEach(x=>x.classList.remove('active'));b.classList.add('active');style=b.dataset.style});
+const resultBox=document.getElementById('result');
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function callStudio(data){
+ const response=await fetch('/.netlify/functions/studio',{method:'POST',body:data});
+ const body=await response.json().catch(()=>({error:'استجابة غير مفهومة من الخادم'}));
+ if(!response.ok) throw new Error(body.error||`خطأ من الخادم (${response.status})`);
+ return body;
+}
+async function waitForResult(action,requestId,label,maxChecks=150){
+ for(let i=0;i<maxChecks;i++){
+  await sleep(4000);
+  const data=new FormData();data.append('action',action);data.append('requestId',requestId);
+  const result=await callStudio(data);
+  if(result.status==='COMPLETED') return action==='image-status'?result.imageUrl:result.videoUrl;
+  if(result.status==='FAILED') throw new Error(`فشل ${label}. راجع رصيد حساب fal.ai وسجلات Netlify ثم أعد المحاولة.`);
+  status.innerHTML=`${label}... (${i+1})<div class="progress"><span></span></div>`;
+ }
+ throw new Error(`تأخر ${label} أكثر من المتوقع. تحقق من لوحة fal.ai قبل إعادة المحاولة حتى لا تكرر عملية مدفوعة.`);
+}
+generate.onclick=async()=>{
+ if(!selectedFile||generate.dataset.busy==='1')return;
+ generate.dataset.busy='1';generate.disabled=true;
+ resultBox.innerHTML='<div class="empty"><span class="spark">✦</span><strong>بدأ إنشاء النتيجة</strong><p>يجري إرسال الرسم إلى محرك الذكاء الاصطناعي. لا تغلق الصفحة أثناء العملية.</p></div>';
+ status.innerHTML='المرحلة الأولى: تحويل الرسم إلى صورة واقعية...<div class="progress"><span></span></div>';
+ try{
+  const startData=new FormData();
+  startData.append('action','start');startData.append('image',selectedFile);
+  startData.append('style',style);startData.append('motion',document.getElementById('motion').value.trim());
+  startData.append('duration',document.getElementById('duration').value);
+  startData.append('ratio',document.getElementById('ratio').value);
+  const started=await callStudio(startData);
+  const imageUrl=await waitForResult('image-status',started.imageRequestId,'إنشاء الصورة الواقعية');
+  resultBox.innerHTML=`<div style="width:100%"><h3 style="font-size:14px">الصورة الواقعية</h3><img src="${imageUrl}" alt="الصورة الواقعية الناتجة"><div class="result-links"><a href="${imageUrl}" target="_blank" rel="noopener">فتح الصورة</a><a href="${imageUrl}" download="realistic-image.png">تنزيل الصورة</a></div></div>`;
+  status.innerHTML='اكتملت الصورة. المرحلة الثانية: تحريكها إلى فيديو...<div class="progress"><span></span></div>';
+  const videoData=new FormData();videoData.append('action','start-video');videoData.append('imageUrl',imageUrl);
+  videoData.append('motion',document.getElementById('motion').value.trim());
+  videoData.append('duration',document.getElementById('duration').value);
+  videoData.append('ratio',document.getElementById('ratio').value);
+  const videoStarted=await callStudio(videoData);
+  const videoUrl=await waitForResult('video-status',videoStarted.videoRequestId,'إنشاء الفيديو',180);
+  resultBox.innerHTML=`<div style="width:100%"><h3 style="font-size:14px">الصورة الواقعية</h3><img src="${imageUrl}" alt="الصورة الواقعية الناتجة"><h3 style="font-size:14px;margin-top:20px">الفيديو المتحرك</h3><video src="${videoUrl}" controls playsinline></video><div class="result-links"><a href="${imageUrl}" target="_blank" rel="noopener">فتح الصورة</a><a href="${videoUrl}" target="_blank" rel="noopener">فتح الفيديو</a></div></div>`;
+  status.textContent='اكتملت الصورة والفيديو بنجاح. يمكنك مشاهدة النتائج وفتحها للتنزيل.';
+ }catch(error){
+  status.textContent='لم يكتمل التوليد: '+error.message;
+ }finally{
+  generate.dataset.busy='0';generate.disabled=!selectedFile;
+ }
+};
+</script>
+</body>
+</html>
